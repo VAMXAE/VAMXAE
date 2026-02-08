@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAMXAE Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root { --glass: rgba(255, 255, 255, 0.15); --bg-card: #161616; }
+        body { margin: 0; background: #000; color: #fff; font-family: -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        #starCanvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+        /* 공통 애니메이션 */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes iosPathSlow { to { stroke-dashoffset: 0; } }
+        @keyframes modalEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .container { text-align: center; z-index: 10; animation: fadeInUp 0.8s ease; }
+        
+        /* 후광 섹션 */
+        .glow-wrap { position: relative; display: inline-flex; }
+        .glow { position: absolute; inset: 0; background: #fff; filter: blur(25px); opacity: 0.3; z-index: -1; border-radius: 50%; }
+        .profile-img { width: 95px; height: 95px; border-radius: 50%; background: #111 url('D:/V/VX/Profile/밤새.jpg') center/cover; border: 1px solid var(--glass); margin-bottom: 15px; }
+
+        .header-content { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 10px 0 30px; }
+        .copy-wrapper { position: relative; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        .email { color: #888; font-size: 15px; transition: 0.3s; }
+        .email:hover { color: #fff; }
+
+        .sns-container { display: flex; gap: 25px; background: rgba(255,255,255,0.05); padding: 15px 30px; border-radius: 25px; border: 1px solid var(--glass); backdrop-filter: blur(10px); box-shadow: 0 0 35px rgba(255,255,255,0.15); }
+        .icon-box { color: #fff; text-decoration: none; transition: 0.3s; }
+        .icon-box:hover { filter: drop-shadow(0 0 10px #fff); transform: translateY(-2px); }
+
+        /* 체크 표시 (2.5초 감성 드로잉) */
+        .ios-check-svg { width: 18px; height: 18px; opacity: 0; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: 0.3s; }
+        .ios-check-svg path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 40; stroke-dashoffset: 40; }
+        .active-check .ios-check-svg { opacity: 1; }
+        .active-check .ios-check-svg path { animation: iosPathSlow 2.5s ease forwards; }
+
+        /* 모달 시스템 */
+        #shareModal { display: none; position: fixed; inset: 0; z-index: 1000; justify-content: center; align-items: center; transition: 0.6s; }
+        #shareModal.active { display: flex; backdrop-filter: blur(15px); }
+        .modal-content { background: var(--bg-card); width: 220px; border-radius: 35px; overflow: hidden; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.7); animation: modalEnter 0.4s ease-out; }
+        
+        .copy-btn { width: 34px; height: 34px; border-radius: 50%; background: transparent; border: 1px solid #444; color: #fff; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; }
+        .qr-card { width: 110px; height: 110px; border-radius: 12px; margin: 0 auto 15px; padding: 10px; background: #fff; }
+        .modal-footer { background: #0f0f0f; padding: 25px 15px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .btn-ui { border: 1px solid #333; background: #1a1a1a; padding: 6px 12px; border-radius: 8px; font-size: 10px; color: #aaa; cursor: pointer; margin: 0 2px; transition: 0.2s; }
+        .btn-ui:hover { background: #fff; color: #000; }
+        .close-btn { width: 36px; height: 36px; margin-top: 20px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; background: transparent; color: #fff; cursor: pointer; transition: 0.3s; opacity: 0.5; }
+        .close-btn:hover { opacity: 1; background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+    <canvas id="starCanvas"></canvas>
+    
+    <div class="container">
+        <div class="glow-wrap"><div class="glow"></div><div class="profile-img"></div></div>
+        <h1>VAMXAE</h1>
+        <div class="header-content">
+            <div class="copy-wrapper" id="emailArea">
+                <div class="email">vamxae@gmail.com</div>
+                <svg class="ios-check-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L19 7"/></svg>
+            </div>
+            <button id="openModal" class="icon-box" style="background:none; border:none; font-size:14px; color:#666;"><i class="fa-solid fa-arrow-up-from-bracket"></i></button>
+        </div>
+        <div class="glow-wrap">
+            <div class="sns-container">
+                <a href="https://youtube.com/@VAMXAE" class="icon-box" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                <a href="https://tiktok.com/@VAMXAE" class="icon-box" target="_blank"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="https://instagram.com/vamxae" class="icon-box" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://x.com/VAMXAE" class="icon-box" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div id="shareModal">
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <div class="modal-content">
+                <div style="padding: 35px 20px;">
+                    <div style="width:40px; height:40px; background:#222; border-radius:12px; margin:0 auto 12px; display:flex; justify-content:center; align-items:center; border:1px solid #333;"><i class="fa-solid fa-plane"></i></div>
+                    <div style="font-size:12px; margin-bottom:18px; color:#bbb;">vamxae.vercel.app</div>
+                    <div class="copy-wrapper" id="linkArea" style="width:34px; height:34px; margin:0 auto;">
+                        <button class="copy-btn"><i class="fa-solid fa-clone" style="font-size:12px;"></i></button>
+                        <svg class="ios-check-svg" viewBox="0 0 24 24"><path d="M5 12l5 5L19 7"/></svg>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="qr-card"><img id="qrImg" src="" crossorigin="anonymous" style="width:100%; height:100%;"></div>
+                    <button class="btn-ui" onclick="dlQR('png')">PNG</button>
+                    <button class="btn-ui" onclick="dlQR('svg')">SVG</button>
+                </div>
+            </div>
+            <button id="closeModal" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('starCanvas'), ctx = canvas.getContext('2d');
+        let stars = [], meteors = [], mouseX = 0, mouseY = 0;
+
+        const init = () => {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = Array.from({ length: 400 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 0.9, opacity: Math.random(), blink: 0.002 + Math.random() * 0.004, p: Math.random() * 10 }));
+        };
+
+        const createMeteor = () => {
+            if (!document.hidden) meteors.push({ x: Math.random() * (canvas.width + 300), y: Math.random() * -100, len: Math.random() * 15 + 10, speed: Math.random() * 5 + 4, opacity: 1 });
+            setTimeout(createMeteor, 1200);
+        };
+
+        const draw = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => {
+                ctx.beginPath(); ctx.arc(s.x + mouseX * s.p, s.y + mouseY * s.p, s.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${Math.abs(Math.sin(s.opacity))})`; ctx.fill(); s.opacity += s.blink;
+            });
+            meteors.forEach((m, i) => {
+                ctx.beginPath(); ctx.strokeStyle = `rgba(255,255,255,${m.opacity})`; ctx.lineWidth = 1.2;
+                ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.len, m.y + m.len); ctx.stroke();
+                m.x -= m.speed; m.y += m.speed; m.opacity -= 0.012; if (m.opacity <= 0) meteors.splice(i, 1);
+            });
+            requestAnimationFrame(draw);
+        };
+
+        const handleCopy = (id, text) => {
+            const el = document.getElementById(id), btn = el.querySelector('.email, .copy-btn'), svg = el.querySelector('path');
+            el.onclick = () => {
+                navigator.clipboard.writeText(text); btn.style.opacity = '0'; el.classList.add('active-check');
+            };
+            el.onmouseleave = () => {
+                if (el.classList.contains('active-check')) {
+                    el.classList.remove('active-check');
+                    setTimeout(() => { btn.style.opacity = '1'; svg.style.strokeDashoffset = '40'; }, 300);
+                }
+            };
+        };
+
+        const modal = document.getElementById('shareModal');
+        const toggleModal = (v) => {
+            if (v) { document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent("https://vamxae.vercel.app")}`; modal.style.display = 'flex'; setTimeout(() => modal.classList.add('active'), 10); }
+            else { modal.classList.remove('active'); setTimeout(() => modal.style.display = 'none', 600); }
+        };
+
+        async function dlQR(f) {
+            const blob = await (await fetch(document.getElementById('qrImg').src)).blob();
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `qr.${f}`; a.click();
+        }
+
+        handleCopy('emailArea', 'vamxae@gmail.com');
+        handleCopy('linkArea', 'vamxae.vercel.app');
+        document.getElementById('openModal').onclick = () => toggleModal(true);
+        document.getElementById('closeModal').onclick = () => toggleModal(false);
+        window.onmousemove = (e) => { mouseX = (e.clientX - innerWidth / 2) / 100; mouseY = (e.clientY - innerHeight / 2) / 100; };
+        window.onresize = init; init(); draw(); createMeteor();
+    </script>
+</body>
+</html>
